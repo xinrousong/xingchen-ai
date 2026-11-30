@@ -131,7 +131,7 @@ $PY scripts/train.py --config configs/tiny-wiki.yaml
 
 **许可**：代码 MIT（见 [LICENSE](LICENSE)）。
 
-模型权重、训练语料，以及 `data/core/` 下的人格内容（宪法 / 故事 / 问答）**不在本仓库中，
+模型权重、训练语料，以及 `data/writings/` 下的人格内容（宪法 / 故事 / 问答）**不在本仓库中，
 也不随本仓库授权**。仓库只收录 `constitution.example.txt` 作为格式模板——那是一份占位示例，
 不含任何真实人设。
 
@@ -153,7 +153,7 @@ $PY scripts/train.py --config configs/tiny-wiki.yaml
 # 1) 准备语料（需要自己下载中文维基 parquet 分片）
 python scripts/build_wiki_corpus.py --max_mb 1000
 python scripts/prepare_data.py --corpus data/wiki/corpus.txt --vocab_size 16384 \
-       --out_dir data/wiki --core_dir data/core --core_repeat 20 --workers 8
+       --out_dir data/wiki --core_dir data/writings --core_repeat 20 --workers 8
 
 # 2) 预训练（166M，8GB 笔记本约 14 小时 / 3 亿 token，batch 8 × accum 2）
 python scripts/train.py --config configs/base-wiki.yaml

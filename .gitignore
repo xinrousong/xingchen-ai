@@ -52,3 +52,4 @@ stop_train.ps1
 # ---- 临时模板与调试日志 ----
 _*.txt
 data/_*.log
+*.bak-before-linux

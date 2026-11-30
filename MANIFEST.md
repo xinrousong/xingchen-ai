@@ -54,7 +54,7 @@ sha256sum checkpoints-base-wiki/latest.pt
 > 本地 `data/wiki/train.bin` 在 11-04 清理中被删，**需从 F 盘取回**（迁移方案 P1）。
 
 
-重建方式：`python scripts/build_wiki_corpus.py --max_mb 1000` → `python scripts/prepare_data.py --corpus data/wiki/corpus.txt --vocab_size 16384 --out_dir data/wiki --init_tokenizer data/wiki/tokenizer.json --core_dir data/core --core_repeat 20 --workers 8`
+重建方式：`python scripts/build_wiki_corpus.py --max_mb 1000` → `python scripts/prepare_data.py --corpus data/wiki/corpus.txt --vocab_size 16384 --out_dir data/wiki --init_tokenizer data/wiki/tokenizer.json --core_dir data/writings --core_repeat 20 --workers 8`
 
 ## 三、这次 base 重修的关键数字
 

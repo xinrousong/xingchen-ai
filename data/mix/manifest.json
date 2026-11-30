@@ -1,0 +1,112 @@
+{
+  "format": "xingchen-multi-v1",
+  "vocab_size": 16384,
+  "tokenizer": {
+    "path": "data/mix/tokenizer.json",
+    "sha256": "4809f3617e0ba6dac135f63f7fba5bce9fcb1d557e6297801b8c0a0bc44a9e5e",
+    "merges": 16125
+  },
+  "val_frac": 0.01,
+  "sources": [
+    {
+      "name": "zh_web",
+      "train_bin": "data/mix/zh_web.bin",
+      "val_bin": "data/mix/val_zh_web.bin",
+      "train_tokens": 634642964,
+      "val_tokens": 6410534,
+      "raw_bytes": 2370801188,
+      "weight": 0.25,
+      "sha256": "e7761f1539b32e9081e4745b9c4d26c8db9f0987684a12e5f9f8087ef3753ef5",
+      "input": "../corpus-v2/corpus/pretrain_zh_web_b12_v2.txt"
+    },
+    {
+      "name": "zh_wiki",
+      "train_bin": "data/mix/zh_wiki.bin",
+      "val_bin": "data/mix/val_zh_wiki.bin",
+      "train_tokens": 626323713,
+      "val_tokens": 6326502,
+      "raw_bytes": 2086709861,
+      "weight": 0.09,
+      "sha256": "7ce76d6bc25f455806f9690330ca8eb65587ff43478b1ece88c859905d25cf30",
+      "input": "../corpus-v2/corpus/pretrain_wiki_clean_full_b15.txt"
+    },
+    {
+      "name": "zh_books",
+      "train_bin": "data/mix/zh_books.bin",
+      "val_bin": "data/mix/val_zh_books.bin",
+      "train_tokens": 374695413,
+      "val_tokens": 3784802,
+      "raw_bytes": 1311550427,
+      "weight": 0.13,
+      "sha256": "10b85ed3027979eccff0056785de2016540f3dac47024f311865ab8ae3b59149",
+      "input": "../corpus-v2/corpus/pretrain_zh_books_b18.txt,../corpus-v2/corpus/pretrain_zh_books_b20_v2.txt,../corpus-v2/corpus/pretrain_book_zh.txt,../corpus-v2/corpus/pretrain_zh_books_b14.txt,../corpus-v2/corpus/pretrain_sec_zh.txt,../corpus-v2/corpus/pretrain_embed_zh.txt,../corpus-v2/corpus/pretrain_zh_books_b08.txt"
+    },
+    {
+      "name": "zh_interact",
+      "train_bin": "data/mix/zh_interact.bin",
+      "val_bin": "data/mix/val_zh_interact.bin",
+      "train_tokens": 41676609,
+      "val_tokens": 420975,
+      "raw_bytes": 149813503,
+      "weight": 0.033,
+      "sha256": "0955bd047d560f05ae9e998b3be32819425fd118e249eec735cb306d5dddf612",
+      "input": "../corpus-v2/corpus/pretrain_zh_interact_b24_v2.txt,../corpus-v2/corpus/pretrain_zh_interact_b23_v2.txt,../corpus-v2/corpus/pretrain_zh_interact_b22_v2.txt"
+    },
+    {
+      "name": "en_web",
+      "train_bin": "data/mix/en_web.bin",
+      "val_bin": "data/mix/val_en_web.bin",
+      "train_tokens": 1003596820,
+      "val_tokens": 10137341,
+      "raw_bytes": 2402953165,
+      "weight": 0.2,
+      "sha256": "5e6c3f80c76554545f8e75b2c66c716ae6433deed108e311a57cdf61c1500bf7",
+      "input": "../corpus-v2/corpus/pretrain_en_web_b13_v4.txt"
+    },
+    {
+      "name": "en_wiki",
+      "train_bin": "data/mix/en_wiki.bin",
+      "val_bin": "data/mix/val_en_wiki.bin",
+      "train_tokens": 347718338,
+      "val_tokens": 3512306,
+      "raw_bytes": 781609950,
+      "weight": 0.067,
+      "sha256": "319ae338a149bddb15694e63bcd0e7aa2fec233dacf3585f224dfb0e3240e006",
+      "input": "../corpus-v2/corpus/pretrain_en_wiki_b19.txt,../corpus-v2/corpus/pretrain_wiki_en.txt,../corpus-v2/corpus/pretrain_en_wiki_b21.txt"
+    },
+    {
+      "name": "en_edu",
+      "train_bin": "data/mix/en_edu.bin",
+      "val_bin": "data/mix/val_en_edu.bin",
+      "train_tokens": 225945918,
+      "val_tokens": 2282281,
+      "raw_bytes": 488948192,
+      "weight": 0.04,
+      "sha256": "a4f9d96e2c0f18bc2340821b56a3af234e9d1dc044ad32e5b8d456f1ed300f06",
+      "input": "../corpus-v2/corpus/pretrain_en_edu_b13_v4.txt,../corpus-v2/corpus/pretrain_embed_en.txt,../corpus-v2/corpus/pretrain_en_knowledge_b08.txt,../corpus-v2/corpus/pretrain_sec_en.txt"
+    },
+    {
+      "name": "code",
+      "train_bin": "data/mix/code.bin",
+      "val_bin": "data/mix/val_code.bin",
+      "train_tokens": 721658650,
+      "val_tokens": 7289481,
+      "raw_bytes": 1516359048,
+      "weight": 0.127,
+      "sha256": "1bcbcf4938df9eb1e7c7f0b94cfd773a2f8e91b321ad0a9f14bcf2bc330b99b5",
+      "input": "../corpus-v2/corpus/pretrain_code_en_b17.txt,../corpus-v2/corpus/pretrain_sec_code.txt,../corpus-v2/corpus/pretrain_code_zh_b17.txt,../corpus-v2/corpus/pretrain_code_en.txt,../corpus-v2/corpus/pretrain_code.txt,../corpus-v2/corpus/pretrain_embed_code.txt"
+    },
+    {
+      "name": "math",
+      "train_bin": "data/mix/math.bin",
+      "val_bin": "data/mix/val_math.bin",
+      "train_tokens": 205061240,
+      "val_tokens": 2071325,
+      "raw_bytes": 598815457,
+      "weight": 0.05,
+      "sha256": "567eecaed8bc00ae0c6a12510a2db4eb20807f7f74fd455732a03bd6c6208763",
+      "input": "../corpus-v2/corpus/pretrain_math_gen-20261116.txt"
+    }
+  ],
+  "total_train_tokens": 4181319665
+}
