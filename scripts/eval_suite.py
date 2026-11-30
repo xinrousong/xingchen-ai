@@ -7,11 +7,11 @@
 
 判分规则（刻意保持朴素、可复核）：
   * 每题有一个 keywords 列表，回答里**出现任意一个**即判 ✅（大小写不敏感）
-  * 没有 keywords 的题（data/core/qa 里的手写题）只打印回答，人工读
+  * 没有 keywords 的题（data/writings/qa 里的手写题）只打印回答，人工读
   * 结果追加写入 logs/eval_history.log，一行一次，便于横向比不同检查点
 
 考卷来源：
-  * data/core/qa/*.jsonl        —— 她的记忆（复用 core_check 的题）
+  * data/writings/qa/*.jsonl        —— 她的记忆（复用 core_check 的题）
   * data/eval/qa_general.jsonl  —— 常识 / 英文 / 代码 / 诚实边界
 """
 from __future__ import annotations

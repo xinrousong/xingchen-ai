@@ -78,7 +78,8 @@ def main() -> None:
             else:
                 print(f"  [读物] 没有相关段落")
         body = f"问：{prompt}\n答：" if args.sft else prompt
-        text = (ctx + "\n\n" + body) if ctx else body
+        # 读物要带明确标记，否则模型会把它当成"要续写的前文"，直接顺着读物写下去。
+        text = (f"参考：\n{ctx}\n\n{body}") if ctx else body
         ids = tok.encode(text, add_bos=True)
         out = generate(model, ids, max_new_tokens=args.max_new,
                        temperature=args.temperature, top_k=args.top_k, top_p=args.top_p,

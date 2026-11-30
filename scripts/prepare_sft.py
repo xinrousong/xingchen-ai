@@ -66,8 +66,8 @@ def main() -> None:
     ap.add_argument("--tokenizer", default=str(ROOT / "data/wiki/tokenizer.json"),
                     help="沿用预训练分词器，保证词表一致")
     ap.add_argument("--max_examples", type=int, default=0, help="0=全部")
-    ap.add_argument("--core_qa_dir", default=str(ROOT / "data/core/qa"),
-                    help="核心问答目录（关于宪法与故事的题目，随 SFT 反复训练）")
+    ap.add_argument("--core_qa_dir", default=str(ROOT / "data/writings/qa"),
+                    help="核心问答目录（关于宪法与故事的题目；2026-11-17 起位于 data/writings/qa）")
     ap.add_argument("--core_qa_repeat", type=int, default=120,
                     help="核心问答重复份数（理解强度；57M 模型需要百余次才能记住）")
     args = ap.parse_args()

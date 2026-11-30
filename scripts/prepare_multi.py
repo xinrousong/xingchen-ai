@@ -91,6 +91,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", required=True, help="JSON 规格：sources / vocab_size / out_dir")
     ap.add_argument("--only", default=None, help="只重做这些源（逗号分隔），分词器与其余 bin 不动")
+    ap.add_argument("--skip-tokenizer", action="store_true",
+                    help="复用已有 tokenizer.json，只做编码。"
+                         "不加这个时，即使分词器已存在也会重训一遍（约 5~9 分钟白费）——"
+                         "除非你明确要换词表，编码阶段都该带上它")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
 
@@ -116,7 +120,7 @@ def main() -> int:
 
     # ---------------- 一、分词器：从所有源按权重采样，训一次
     tok_path = out_dir / "tokenizer.json"
-    need_tokenizer = not args.only or not tok_path.exists()
+    need_tokenizer = (not args.skip_tokenizer) and (not args.only or not tok_path.exists())
     if need_tokenizer:
         print(f"\n[tokenizer] 按权重从各源采样（总计约 {sample_mb:.0f} MB）")
         samples: list[str] = []

@@ -37,20 +37,41 @@ _SEP = 0xFFFF
 _U16 = np.uint32(16)
 _U16MASK = np.uint32(0xFFFF)
 
-# 预切分规则（按顺序优先匹配）：CJK 连续段（限长 6）| 英文字母串 | 数字串 | 空白串 | 其他单字符
-_PIECE_RE = re.compile(
-    r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]{1,6}"
-    r"|[a-zA-Z]+"
-    r"|[0-9]+"
-    r"|\s+"
-    r"|."
-)
+# 预切分规则（按顺序优先匹配）。**版本化**：规则必须跟着 tokenizer.json 一起存，
+# 否则换个代码版本，同一个词表会编出不同的 token 序列——这是编码层的不一致，比词表变化更隐蔽。
+PIECE_RULES = {
+    # v1（2026-10 起使用）：空格是独立 piece，数字整串，中文限长 6。
+    # 实测问题：英文有 39.6% 的 token 是纯空格；数字按 2~3 位切分，数位不对齐。
+    "v1": re.compile(
+        r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]{1,6}"
+        r"|[a-zA-Z]+"
+        r"|[0-9]+"
+        r"|\s+"
+        r"|."
+    ),
+    # v2（2026-11-29 实验）：空格附着到词首（GPT-2 风格），数字逐位，中文放宽到 8 字。
+    # 实测：英文 token 少 43.6%，中文书籍少 21.5%，五种语料合计少 19.9%。
+    "v2": re.compile(
+        r"[ ]*[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]{1,8}"
+        r"|[ ]*[a-zA-Z]+"
+        r"|[ ]*[0-9]"
+        r"|\r?\n"
+        r"|[ ]+"
+        r"|."
+    ),
+}
+DEFAULT_PIECE_RULE = "v1"
+# 兼容旧代码里直接引用 _PIECE_RE 的地方（视为 v1）
+_PIECE_RE = PIECE_RULES[DEFAULT_PIECE_RULE]
 
 
 class ByteBPETokenizer:
-    def __init__(self, vocab_size: int = 4096):
+    def __init__(self, vocab_size: int = 4096, piece_rule: str = DEFAULT_PIECE_RULE):
         assert vocab_size >= 256 + len(SPECIALS)
+        assert piece_rule in PIECE_RULES, f"未知的预切分规则：{piece_rule}"
         self.vocab_size = vocab_size
+        self.piece_rule = piece_rule          # 跟词表一起存盘，保证编码可复现
+        self._piece_re = PIECE_RULES[piece_rule]
         self.merges: List[tuple] = []          # [(id_a, id_b), ...] 按学到的顺序
         self.specials: dict = {}
         self._pair_rank: dict = {}
@@ -80,7 +101,7 @@ class ByteBPETokenizer:
         assert 256 + target_merges + len(SPECIALS) <= _SEP, (
             f"词表 {self.vocab_size} 超出向量化训练上限（≤{_SEP}）")
 
-        pieces = [p.encode("utf-8") for p in _PIECE_RE.findall(text)]
+        pieces = [p.encode("utf-8") for p in self._piece_re.findall(text)]
         if not pieces:
             raise ValueError("训练文本为空")
         arr = self._pack_pieces(pieces)
@@ -213,7 +234,7 @@ class ByteBPETokenizer:
 
     def encode(self, text: str, add_bos: bool = False, add_eos: bool = False) -> List[int]:
         ids: List[int] = []
-        for piece in _PIECE_RE.findall(text):
+        for piece in self._piece_re.findall(text):
             ids.extend(self._encode_piece(piece))
         if add_bos:
             ids = [self.specials["<|bos|>"]] + ids
@@ -235,6 +256,7 @@ class ByteBPETokenizer:
         payload = {
             "format": "xingchen-bpe-v1",
             "vocab_size": self.vocab_size,
+            "piece_rule": self.piece_rule,
             "merges": [[a, b] for a, b in self.merges],
             "specials": self.specials,
             # 词表条目以 base64 存原始字节，避免编码问题
@@ -246,7 +268,11 @@ class ByteBPETokenizer:
     @classmethod
     def load(cls, path: str | Path) -> "ByteBPETokenizer":
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
-        tok = cls(payload["vocab_size"])
+        # 旧文件没有 piece_rule 字段，默认 v1 —— 保证历史词表的编码结果逐位不变
+        rule = payload.get("piece_rule", DEFAULT_PIECE_RULE)
+        if rule not in PIECE_RULES:
+            raise ValueError(f"词表要求的预切分规则 {rule!r} 不在本版本支持范围内：{list(PIECE_RULES)}")
+        tok = cls(payload["vocab_size"], piece_rule=rule)
         tok.merges = [tuple(p) for p in payload["merges"]]
         tok.specials = dict(payload["specials"])
         tok._id_to_bytes = [base64.b64decode(s) for s in payload["vocab_b64"]]

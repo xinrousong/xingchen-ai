@@ -44,14 +44,17 @@ class PersonaReader:
     def _load(self) -> None:
         if not self.root.exists():
             return
-        const = self.root / "constitution.txt"
-        if const.exists():
-            for para in self._split(const.read_text(encoding="utf-8", errors="ignore")):
-                self.chunks.append({"src": "宪法", "text": para})
+        # 宪法可能是 .txt 或 .md（作者实际写的是 constitution.md），两种都读
+        for cname in ("constitution.txt", "constitution.md"):
+            const = self.root / cname
+            if const.exists():
+                for para in self._split(const.read_text(encoding="utf-8", errors="ignore")):
+                    self.chunks.append({"src": "宪法", "text": para})
+                break
 
         stories = self.root / "stories"
         if stories.exists():
-            for f in sorted(stories.glob("*.txt")):
+            for f in sorted(list(stories.glob("*.txt")) + list(stories.glob("*.md"))):
                 for para in self._split(f.read_text(encoding="utf-8", errors="ignore")):
                     self.chunks.append({"src": f.stem, "text": para})
 

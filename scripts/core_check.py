@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """星辰 · 底层认知自检
 
-用 data/core/qa/ 里的固定题目考模型：keywords 里任一词出现在回答中即判 ✅。
+用 data/writings/qa/ 里的固定题目考模型：keywords 里任一词出现在回答中即判 ✅。
 没有 keywords 的题只展示回答供人工阅读。报告同时写入 logs/core_check.log。
 
 用法：

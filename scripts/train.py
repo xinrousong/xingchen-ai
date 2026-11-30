@@ -38,6 +38,16 @@ from xingchen.tokenizer import ByteBPETokenizer
 from xingchen.io_utils import atomic_replace, safe_unlink
 
 
+def resolve_data_path(rel: str) -> Path:
+    """配置里的数据路径统一成 POSIX 分隔符再拼接。
+
+    为什么需要：manifest.json 由 Windows 上的 prepare_multi.py 生成，路径写成
+    ``data\\mix\\zh_web.bin``。拿到 Linux 上 ``Path("data\\mix\\x.bin")`` 会把反斜杠
+    当成文件名的一部分，直接找不到文件。这里做一次归一化，两个平台都能用。
+    """
+    return ROOT / str(rel).replace("\\", "/")
+
+
 def lr_at(it: int, cfg) -> float:
     if it < cfg.train.warmup_iters:
         return cfg.train.lr * (it + 1) / cfg.train.warmup_iters
@@ -139,7 +149,7 @@ def main() -> None:
     if src_cfg:
         weights = []
         for item in src_cfg:
-            p = ROOT / item["path"]
+            p = resolve_data_path(item["path"])
             if not p.exists():
                 raise FileNotFoundError(f"数据源不存在：{p}")
             w = float(item.get("weight", 1.0))
@@ -178,7 +188,7 @@ def main() -> None:
     val_cfg = list(getattr(cfg.data, "val_sources", None) or [])
     if val_cfg:
         for item in val_cfg:
-            p = ROOT / item["path"]
+            p = resolve_data_path(item["path"])
             if not p.exists():
                 raise FileNotFoundError(f"验证源不存在：{p}")
             name = item.get("name") or p.stem

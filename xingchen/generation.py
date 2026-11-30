@@ -109,20 +109,27 @@ def generate_speculative(
     while budget > 0:
         stats["steps"] += 1
         if budget == 1:
-            ids.append(pending_a)                           # 预算只剩 1，不投机
-            if callback is not None:
-                callback(pending_a)
+            if eos_id is None or pending_a != eos_id:
+                ids.append(pending_a)                       # 预算只剩 1，不投机
+                if callback is not None:
+                    callback(pending_a)
             break
         committed, logits2, h2, accepted, target_after_a = draft_and_verify(
             h_prev, pending_a, budget - 1)
         stats["drafts"] += 1
         stats["accepted"] += int(accepted)
+        # EOS 不能进输出：普通 generate 是先判断再 append，这里必须保持一致，
+        # 否则同样的 prompt 会多出 1 个 eos token，导致"贪心输出逐 token 相同"不成立。
+        hit_eos = False
         for t in committed:
+            if eos_id is not None and t == eos_id:
+                hit_eos = True
+                break
             ids.append(t)
             if callback is not None:
                 callback(t)
         budget -= len(committed)
-        if eos_id is not None and any(t == eos_id for t in committed):
+        if hit_eos:
             break
         if accepted:
             pending_a = _sample_token(logits2[:, 1], temperature, top_k, top_p)
@@ -131,12 +138,12 @@ def generate_speculative(
             # 拒绝：撤掉草稿 d，提交目标自己的选择，并重新前向校正后的 token
             correct = _sample_token(target_after_a, temperature, top_k, top_p)
             cache.truncate(len(ids))                        # len(ids)=P+1，撤掉 d
-            ids.append(correct)
-            if callback is not None:
-                callback(correct)
             budget -= 1
             if eos_id is not None and correct == eos_id:
                 break
+            ids.append(correct)
+            if callback is not None:
+                callback(correct)
             logits3, h3 = model(torch.tensor([[correct]], device=device), cache=cache)
             pending_a = _sample_token(logits3, temperature, top_k, top_p)
             h_prev = h3[:, -1:]
