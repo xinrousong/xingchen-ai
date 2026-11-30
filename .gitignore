@@ -38,11 +38,17 @@ temp_watch.log
 # ---- 私有记忆内容（含个人设定与私人文字，不入库；模板见 constitution.example.txt）----
 # 她的宪法 / 故事 / 问答 / 演示语料都含个人细节，只留在本机，不进任何远端
 # 2026-11-17：作者本人的创作独立到 data/writings/，不再注入预训练
+# 当日晚：人格相关的其余内容（宪法模板 / 使用说明 / 修订备份）也一并迁入 writings，
+# data/core/ 自此为空，不再作为任何训练输入。
 data/writings/
-data/core/constitution.txt
-data/core/stories/
-data/core/qa/
+data/core/
 data/sample_corpus.txt
-# 修订过程的本地备份与说明（同样是私人内容）
-data/core_backup_*/
-data/core_修订说明_*.md
+
+# ---- 已被 launch_run / halt_train 取代的旧启动脚本（2026-11-30）----
+launch_train.ps1
+start_train.ps1
+stop_train.ps1
+
+# ---- 临时模板与调试日志 ----
+_*.txt
+data/_*.log

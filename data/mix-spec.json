@@ -1,0 +1,54 @@
+{
+ "out_dir": "data/mix",
+ "vocab_size": 16384,
+ "tokenizer_sample_mb": 2,
+ "val_frac": 0.01,
+ "val_min_tokens": 200000,
+ "sources": [
+  {
+   "name": "zh_web",
+   "path": "../corpus-v2/corpus/pretrain_zh_web_b12_v2.txt",
+   "weight": 0.25
+  },
+  {
+   "name": "zh_wiki",
+   "path": "../corpus-v2/corpus/pretrain_wiki_clean_full_b15.txt",
+   "weight": 0.09
+  },
+  {
+   "name": "zh_books",
+   "path": "../corpus-v2/corpus/pretrain_zh_books_b18.txt,../corpus-v2/corpus/pretrain_zh_books_b20_v2.txt,../corpus-v2/corpus/pretrain_book_zh.txt,../corpus-v2/corpus/pretrain_zh_books_b14.txt,../corpus-v2/corpus/pretrain_sec_zh.txt,../corpus-v2/corpus/pretrain_embed_zh.txt,../corpus-v2/corpus/pretrain_zh_books_b08.txt",
+   "weight": 0.13
+  },
+  {
+   "name": "zh_interact",
+   "path": "../corpus-v2/corpus/pretrain_zh_interact_b24_v2.txt,../corpus-v2/corpus/pretrain_zh_interact_b23_v2.txt,../corpus-v2/corpus/pretrain_zh_interact_b22_v2.txt",
+   "weight": 0.033
+  },
+  {
+   "name": "en_web",
+   "path": "../corpus-v2/corpus/pretrain_en_web_b13_v4.txt",
+   "weight": 0.2
+  },
+  {
+   "name": "en_wiki",
+   "path": "../corpus-v2/corpus/pretrain_en_wiki_b19.txt,../corpus-v2/corpus/pretrain_wiki_en.txt,../corpus-v2/corpus/pretrain_en_wiki_b21.txt",
+   "weight": 0.067
+  },
+  {
+   "name": "en_edu",
+   "path": "../corpus-v2/corpus/pretrain_en_edu_b13_v4.txt,../corpus-v2/corpus/pretrain_embed_en.txt,../corpus-v2/corpus/pretrain_en_knowledge_b08.txt,../corpus-v2/corpus/pretrain_sec_en.txt",
+   "weight": 0.04
+  },
+  {
+   "name": "code",
+   "path": "../corpus-v2/corpus/pretrain_code_en_b17.txt,../corpus-v2/corpus/pretrain_sec_code.txt,../corpus-v2/corpus/pretrain_code_zh_b17.txt,../corpus-v2/corpus/pretrain_code_en.txt,../corpus-v2/corpus/pretrain_code.txt,../corpus-v2/corpus/pretrain_embed_code.txt",
+   "weight": 0.127
+  },
+  {
+   "name": "math",
+   "path": "../corpus-v2/corpus/pretrain_math_gen-20261116.txt",
+   "weight": 0.05
+  }
+ ]
+}

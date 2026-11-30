@@ -1,0 +1,25 @@
+[Unit]
+Description=XingChen base training
+# 训练依赖 GPU，等显卡驱动就绪再启动
+After=network.target nvidia-persistenced.service
+Wants=nvidia-persistenced.service
+
+[Service]
+Type=simple
+# 改成你自己的用户名和路径
+User=xinrou
+WorkingDirectory=/home/xinrou/xingchen
+Environment=PYTHONUNBUFFERED=1
+# 用包装脚本：它会判断有没有 latest.pt，决定要不要 --resume
+ExecStart=/home/xinrou/xingchen/systemd/run_train_foreground.sh
+# 只有异常退出才重启（正常训完不要反复拉起）
+Restart=on-failure
+RestartSec=60
+# 停止时先 SIGTERM，给 2 分钟收尾（写 ckpt）
+KillSignal=SIGTERM
+TimeoutStopSec=120
+StandardOutput=append:/home/xinrou/xingchen/train.out
+StandardError=append:/home/xinrou/xingchen/train.out
+
+[Install]
+WantedBy=multi-user.target

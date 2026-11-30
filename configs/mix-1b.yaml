@@ -1,0 +1,93 @@
+# 由 scripts/gen_train_config.py 生成，勿手改。
+# 模型段继承 configs/base-wiki-1b.yaml；数据段来自 data/mix/manifest.json。
+# 改配比请改 mix-spec.json 后重新生成。
+
+name: xingchen-base-1b-mix
+model:
+  vocab_size: 16384
+  dim: 768
+  n_layers: 10
+  n_heads: 12
+  ffn: moe
+  first_k_dense: 1
+  dense_intermediate: 1920
+  tie_embeddings: true
+  mla:
+    q_lora_rank: 512
+    kv_lora_rank: 256
+    qk_nope_head_dim: 64
+    qk_rope_head_dim: 32
+    v_head_dim: 64
+  moe:
+    n_routed: 12
+    n_shared: 2
+    top_k: 4
+    expert_dim: 384
+    balance_gamma: 0.001
+  mtp:
+    enabled: true
+    loss_weight: 0.3
+  hc:
+    enabled: true
+    n_streams: 2
+    sinkhorn_iters: 6
+    alpha_init: 0.01
+train:
+  seq_len: 512
+  batch_size: 8
+  grad_accum: 2
+  max_iters: 366210
+  lr: 0.0003
+  min_lr: 3.0e-05
+  warmup_iters: 1000
+  weight_decay: 0.1
+  eval_interval: 2000
+  eval_iters: 20
+  ckpt_interval: 4000
+  keep_ckpts: 3
+  sample_interval: 10000
+  amp: bf16
+  grad_checkpoint: true
+  ce_chunk: 256
+  out_dir: checkpoints-base-mix
+data:
+  tokenizer_path: data/mix/tokenizer.json
+  val_bin: data/mix/val_zh_web.bin
+  sources:
+  - path: data/mix/zh_web.bin
+    weight: 0.2533
+  - path: data/mix/zh_wiki.bin
+    weight: 0.0912
+  - path: data/mix/zh_books.bin
+    weight: 0.1317
+  - path: data/mix/zh_interact.bin
+    weight: 0.0334
+  - path: data/mix/en_web.bin
+    weight: 0.2026
+  - path: data/mix/en_wiki.bin
+    weight: 0.0679
+  - path: data/mix/en_edu.bin
+    weight: 0.0405
+  - path: data/mix/code.bin
+    weight: 0.1287
+  - path: data/mix/math.bin
+    weight: 0.0507
+  val_sources:
+  - path: data/mix/val_zh_web.bin
+    name: zh_web
+  - path: data/mix/val_zh_wiki.bin
+    name: zh_wiki
+  - path: data/mix/val_zh_books.bin
+    name: zh_books
+  - path: data/mix/val_zh_interact.bin
+    name: zh_interact
+  - path: data/mix/val_en_web.bin
+    name: en_web
+  - path: data/mix/val_en_wiki.bin
+    name: en_wiki
+  - path: data/mix/val_en_edu.bin
+    name: en_edu
+  - path: data/mix/val_code.bin
+    name: code
+  - path: data/mix/val_math.bin
+    name: math
