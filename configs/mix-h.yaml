@@ -1,0 +1,102 @@
+# H 方案：389.5M / 20 层 / 16 路由 + 2 共享 / vocab 24,576
+#
+# ⚠️ 显存靠 8-bit 优化器压下来（FP8 计算已实测不可用，见下）。
+#    AdamW 下状态 4.67GB + 激活 4.3GB = 8.9GB，8GB 卡装不下。
+#    AdamW8bit 下状态 2.34GB + 激活 4.3GB = 6.6GB，空载时能跑。
+#    FP8 GEMM 在本机不可用：sm_120 上 cuBLASLt 返回 CUBLAS_STATUS_NOT_SUPPORTED。
+#
+# ⚠️ 数据段目前只引用 4.18B 的现有语料。补到 7.0B 之后，
+#    改 data/mix-spec.json 重新跑 scripts/gen_train_config.py 生成，别手改这里。
+
+name: xingchen-h-390m
+model:
+  vocab_size: 24576          # v3 词表（16k 原版 + 8192 merge + 8 个 special）
+  dim: 768
+  n_layers: 20               # 10 → 20，向 Qwen2.5-0.5B 的层宽比 0.027 靠
+  n_heads: 12
+  ffn: moe
+  first_k_dense: 1
+  dense_intermediate: 1920
+  tie_embeddings: true
+  mla:
+    q_lora_rank: 512
+    kv_lora_rank: 256
+    qk_nope_head_dim: 64
+    qk_rope_head_dim: 32
+    v_head_dim: 64
+  moe:
+    n_routed: 16             # 12 → 16，知识容量 +33%，激活宽度不变（top_k 仍 4）
+    n_shared: 2
+    top_k: 4
+    expert_dim: 384
+    balance_gamma: 0.001
+  mtp:
+    enabled: true
+    loss_weight: 0.3
+  hc:
+    enabled: true
+    n_streams: 2
+    sinkhorn_iters: 6
+    alpha_init: 0.01
+
+train:
+  seq_len: 512
+  batch_size: 4              # 8-bit 优化器省下的显存留给激活，batch 先保守取 4
+  grad_accum: 2              # 等效 batch 8，保持每步 4096 token
+  max_iters: 1708984         # 7.0B token / (4×512×2) ≈ 1.71M 步
+  lr: 0.00025                # 比 10 层的 3e-4 略低，深模型更怕早期震荡
+  min_lr: 2.5e-05
+  warmup_iters: 3000         # 20 层需要更长的热身
+  weight_decay: 0.1
+  eval_interval: 4000        # 24 天量级的训练，评测不必太密
+  eval_iters: 20
+  ckpt_interval: 4000
+  keep_ckpts: 3
+  sample_interval: 20000
+  amp: bf16                  # 权重与计算仍用 bf16，只把优化器状态压到 8-bit
+  optim: adamw8bit           # 状态 3.12GB → 0.78GB，是 390M 装进 8GB 的关键
+  grad_checkpoint: true
+  ce_chunk: 256
+  out_dir: checkpoints-h-390m
+
+data:
+  tokenizer_path: data/mix/tokenizer-v3-24576-v2rule.json
+  val_bin: data/mix/val_zh_web.bin
+  sources:
+  - path: data/mix/zh_web.bin
+    weight: 0.2533
+  - path: data/mix/zh_wiki.bin
+    weight: 0.0912
+  - path: data/mix/zh_books.bin
+    weight: 0.1317
+  - path: data/mix/zh_interact.bin
+    weight: 0.0334
+  - path: data/mix/en_web.bin
+    weight: 0.2026
+  - path: data/mix/en_wiki.bin
+    weight: 0.0679
+  - path: data/mix/en_edu.bin
+    weight: 0.0405
+  - path: data/mix/code.bin
+    weight: 0.1287
+  - path: data/mix/math.bin
+    weight: 0.0507
+  val_sources:
+  - path: data/mix/val_zh_web.bin
+    name: zh_web
+  - path: data/mix/val_zh_wiki.bin
+    name: zh_wiki
+  - path: data/mix/val_zh_books.bin
+    name: zh_books
+  - path: data/mix/val_zh_interact.bin
+    name: zh_interact
+  - path: data/mix/val_en_web.bin
+    name: en_web
+  - path: data/mix/val_en_wiki.bin
+    name: en_wiki
+  - path: data/mix/val_en_edu.bin
+    name: en_edu
+  - path: data/mix/val_code.bin
+    name: code
+  - path: data/mix/val_math.bin
+    name: math

@@ -95,6 +95,35 @@ def sample_text(model, tok, cfg, device) -> str:
     return tok.decode(out)
 
 
+def build_optimizer(groups: list[dict], cfg, device) -> torch.optim.Optimizer:
+    """按 cfg.train.optim 构建优化器。
+
+    adamw8bit 的意义：AdamW 的状态（m/v）是参数量的 8 倍字节数，
+    390M 模型光状态就 3.12GB，8GB 卡装不下 20 层的模型。
+    8-bit 分块量化后降到 0.78GB，代价是略慢、数值精度略低。
+    没有 bitsandbytes 时自动回退 AdamW，不会中断训练。
+    """
+    kw = dict(lr=cfg.train.lr, betas=(cfg.train.beta1, cfg.train.beta2))
+    name = getattr(cfg.train, "optim", "adamw")
+
+    if name == "adamw8bit":
+        try:
+            import bitsandbytes as bnb
+            opt = bnb.optim.AdamW8bit(
+                groups, **kw, min_8bit_size=int(getattr(cfg.train, "optim_block", 2048)))
+            print("[opt] AdamW8bit：优化器状态约为 AdamW 的 1/4")
+            return opt
+        except Exception as e:
+            print(f"[opt] AdamW8bit 不可用（{type(e).__name__}: {str(e)[:80]}），回退 AdamW")
+
+    if device.type == "cuda":
+        try:
+            return torch.optim.AdamW(groups, **kw, fused=True)
+        except Exception:
+            pass
+    return torch.optim.AdamW(groups, **kw)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=str(ROOT / "configs" / "tiny.yaml"))
@@ -233,19 +262,9 @@ def main() -> None:
         if not p.requires_grad:
             continue
         (no_decay if p.dim() < 2 else decay).append(p)
-    opt = torch.optim.AdamW(
-        [{"params": decay, "weight_decay": cfg.train.weight_decay},
-         {"params": no_decay, "weight_decay": 0.0}],
-        lr=cfg.train.lr, betas=(cfg.train.beta1, cfg.train.beta2))
-    fused_ok = device.type == "cuda"
-    if fused_ok:
-        try:
-            opt = torch.optim.AdamW(
-                [{"params": decay, "weight_decay": cfg.train.weight_decay},
-                 {"params": no_decay, "weight_decay": 0.0}],
-                lr=cfg.train.lr, betas=(cfg.train.beta1, cfg.train.beta2), fused=True)
-        except Exception:
-            pass
+    groups = [{"params": decay, "weight_decay": cfg.train.weight_decay},
+              {"params": no_decay, "weight_decay": 0.0}]
+    opt = build_optimizer(groups, cfg, device)
 
     start_iter = 0
     if args.resume:

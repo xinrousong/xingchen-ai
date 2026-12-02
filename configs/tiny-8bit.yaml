@@ -1,0 +1,48 @@
+name: xingchen-tiny
+model:
+  vocab_size: 4096
+  dim: 384
+  n_layers: 6
+  n_heads: 6
+  ffn: moe
+  first_k_dense: 1
+  tie_embeddings: true
+  mla:
+    q_lora_rank: 128
+    kv_lora_rank: 64
+    qk_nope_head_dim: 32
+    qk_rope_head_dim: 16
+    v_head_dim: 32
+  moe:
+    n_routed: 8
+    n_shared: 1
+    top_k: 2
+    expert_dim: 768
+    balance_gamma: 0.001
+  mtp:
+    enabled: true
+    loss_weight: 0.3
+  hc:
+    enabled: true
+    n_streams: 2
+    sinkhorn_iters: 20
+    alpha_init: 0.01
+train:
+  seq_len: 512
+  batch_size: 8
+  grad_accum: 1
+  max_iters: 2000
+  lr: 0.0006
+  min_lr: 6.0e-05
+  warmup_iters: 100
+  weight_decay: 0.1
+  eval_interval: 200
+  eval_iters: 20
+  ckpt_interval: 500
+  sample_interval: 200
+  amp: bf16
+  optim: adamw8bit
+data:
+  tokenizer_path: data/tokenizer.json
+  train_bin: data/train.bin
+  val_bin: data/val.bin

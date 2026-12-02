@@ -104,6 +104,8 @@ class TrainConfig:
     weight_decay: float = 0.1
     beta1: float = 0.9
     beta2: float = 0.95
+    optim: str = "adamw"             # "adamw" | "adamw8bit"（需 bitsandbytes）| "adafactor"
+    optim_block: int = 2048          # 8-bit 优化器的分块大小，越大越省显存、越慢
     grad_clip: float = 1.0
     eval_interval: int = 200
     eval_iters: int = 20
